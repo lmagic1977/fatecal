@@ -34,22 +34,32 @@ const S = {
     prev: 'Mes anterior', next: 'Mes siguiente', more: 'Otros meses', hubH: 'Días propicios por mes', hubP: 'Listas mensuales de fechas propicias según el almanaque chino tradicional.',
     note: 'Cultura tradicional, no ciencia. Úsalo como un dato más, después de los hechos y el consejo profesional.', home: 'Inicio de FateCal',
   },
+  pt: {
+    h1: (m: string, y: number) => `Dias favoráveis de ${m} de ${y} segundo o almanaque chinês: casamentos, mudanças, inaugurações e contratos`,
+    title: (m: string, y: number) => `Dias favoráveis ${m} ${y}: casamento, mudança, contratos | FateCal`,
+    desc: (m: string, y: number) => `Os dias mais favoráveis de ${m} de ${y} segundo o almanaque chinês tradicional (Huangli): as melhores datas para casar, mudar de casa, abrir um negócio, assinar contratos, viajar e fazer obras.`,
+    intro: 'Estas datas vêm do almanaque chinês tradicional (黄历, Huangli), que indica para que cada dia é bom (宜) e o que convém evitar (忌). São iguais para todos. Seus melhores dias também dependem do seu mapa BaZi: um dia bom em geral pode chocar com o seu mapa.',
+    byAct: 'Melhores dias por atividade', none: 'Nenhum dia claramente bom neste mês.', all: 'Dia a dia', date: 'Data', lunar: 'Data lunar', gz: 'Pilar do dia', yi: 'Bom para', ji: 'Evitar', clash: 'Choca com',
+    ctaH: 'Descubra os dias que combinam com você', ctaP: 'O FateCal lê seu mapa BaZi e sua agenda, dá nota a cada plano e sugere um dia ou horário melhor quando algo não combina.', cta: 'Ver minhas datas pessoais grátis',
+    prev: 'Mês anterior', next: 'Próximo mês', more: 'Outros meses', hubH: 'Dias favoráveis por mês', hubP: 'Listas mensais de datas favoráveis segundo o almanaque chinês tradicional.',
+    note: 'Cultura tradicional, não ciência. Use como mais um dado, depois dos fatos e da orientação profissional.', home: 'Início do FateCal',
+  },
 };
 export const gdText = S;
 export function monthLabel(ym: string, lang: L) { const [y, m] = ym.split('-').map(Number); return { y, m: MONTH_NAMES[lang][m - 1] }; }
 
 const ACT = (a: (typeof GD_ACTS)[number], lang: L) => a[lang];
 const dayLabel = (y: number, m: number, d: number, wd: number, lang: L) =>
-  lang === 'zh' ? `${m}月${d}日 ${wdName(wd, lang)}` : lang === 'es' ? `${wdName(wd, lang)} ${d}/${m}` : `${wdName(wd, lang)}, ${MONTH_NAMES.en[m - 1].slice(0, 3)} ${d}`;
+  lang === 'zh' ? `${m}月${d}日 ${wdName(wd, lang)}` : lang === 'es' || lang === 'pt' ? `${wdName(wd, lang)} ${d}/${m}` : `${wdName(wd, lang)}, ${MONTH_NAMES.en[m - 1].slice(0, 3)} ${d}`;
 
-function LangLinks({ lang, path }: { lang: L; path: string }) {
+export function LangLinks({ lang, path }: { lang: L; path: string }) {
   return (
     <nav className="gd-langs" aria-label="Language">
-      {(['en', 'zh', 'es'] as L[]).map((l) => <a key={l} href={`${langPrefix(l)}${path}`} aria-current={l === lang ? 'page' : undefined} hrefLang={l === 'zh' ? 'zh-CN' : l}>{{ en: 'English', zh: '中文', es: 'Español' }[l]}</a>)}
+      {(['en', 'zh', 'es', 'pt'] as L[]).map((l) => <a key={l} href={`${langPrefix(l)}${path}`} aria-current={l === lang ? 'page' : undefined} hrefLang={l === 'zh' ? 'zh-CN' : l === 'pt' ? 'pt-BR' : l}>{{ en: 'English', zh: '中文', es: 'Español', pt: 'Português' }[l]}</a>)}
     </nav>
   );
 }
-function Head({ lang }: { lang: L }) {
+export function Head({ lang }: { lang: L }) {
   return (
     <header className="gd-top">
       <a href={langPrefix(lang) || '/'} className="gd-brand"><img src="/logo.svg" alt="FateCal" width={130} height={32} />{lang === 'zh' && <span className="zhname">随身吉历</span>}</a>
@@ -73,7 +83,7 @@ export default function GoodDaysPage({ lang, ym }: { lang: L; ym: string }) {
     ],
   };
   return (
-    <main className="gd" lang={lang === 'zh' ? 'zh-CN' : lang}>
+    <main className="gd" lang={lang === 'zh' ? 'zh-CN' : lang === 'pt' ? 'pt-BR' : lang}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Head lang={lang} />
       <LangLinks lang={lang} path={`/good-days/${ym}`} />
@@ -106,7 +116,7 @@ export default function GoodDaysPage({ lang, ym }: { lang: L; ym: string }) {
           <tbody>
             {days.map((d) => (
               <tr key={d.d}>
-                <td><b>{dayLabel(y, m, d.d, d.wd, lang)}</b></td>
+                <td><a href={`${langPrefix(lang)}/almanac/${ym}-${String(d.d).padStart(2, '0')}`}><b>{dayLabel(y, m, d.d, d.wd, lang)}</b></a></td>
                 <td>{d.lunar} · {d.ganzhi}<br /><span className="muted">{t.clash} {d.clash}</span></td>
                 <td>{d.yi.slice(0, 6).map((w) => gloss(w, lang)).join(lang === 'zh' ? ' ' : ', ')}</td>
                 <td>{d.ji.slice(0, 5).map((w) => gloss(w, lang)).join(lang === 'zh' ? ' ' : ', ')}</td>
@@ -130,13 +140,13 @@ export default function GoodDaysPage({ lang, ym }: { lang: L; ym: string }) {
 export function GoodDaysHub({ lang }: { lang: L }) {
   const t = S[lang];
   return (
-    <main className="gd" lang={lang === 'zh' ? 'zh-CN' : lang}>
+    <main className="gd" lang={lang === 'zh' ? 'zh-CN' : lang === 'pt' ? 'pt-BR' : lang}>
       <Head lang={lang} />
       <LangLinks lang={lang} path="/good-days" />
       <h1>{t.hubH}</h1>
       <p className="gd-intro">{t.hubP} {t.intro}</p>
       <ul className="gd-months">
-        {featuredMonths().map((ym) => { const { y, m } = monthLabel(ym, lang); return <li key={ym}><a href={`${langPrefix(lang)}/good-days/${ym}`}>{lang === 'zh' ? `${y}年${m}黄道吉日` : lang === 'es' ? `Días propicios de ${m} ${y}` : `Good days in ${m} ${y}`}</a></li>; })}
+        {featuredMonths().map((ym) => { const { y, m } = monthLabel(ym, lang); return <li key={ym}><a href={`${langPrefix(lang)}/good-days/${ym}`}>{lang === 'zh' ? `${y}年${m}黄道吉日` : lang === 'es' ? `Días propicios de ${m} ${y}` : lang === 'pt' ? `Dias favoráveis de ${m} ${y}` : `Good days in ${m} ${y}`}</a></li>; })}
       </ul>
       <aside className="gd-cta"><h2>{t.ctaH}</h2><p>{t.ctaP}</p><a className="primary btnlink" href={`${langPrefix(lang) || ''}/`}>{t.cta}</a></aside>
       <Footer lang={lang} />

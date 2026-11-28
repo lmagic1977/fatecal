@@ -1,5 +1,5 @@
 import { Lunar } from 'lunar-javascript';
-import type { L } from './goodDays';
+import type { GL as L } from './goodDays';
 
 // Evergreen SEO guides (en / zh / es). Text is written as cultural tradition, never as a promise.
 export const GUIDE_SLUGS = ['what-is-bazi', 'year-of-the-fire-goat-2027', 'chinese-zodiac'] as const;

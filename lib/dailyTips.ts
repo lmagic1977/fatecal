@@ -8,14 +8,14 @@ import type { Lang } from './i18n';
 type L3 = { en: string; zh: string; es: string; pt: string };
 const pick = (t: L3, lang: Lang) => t[lang];
 
-const DIR: Record<string, L3> = {
+export const DIR: Record<string, L3> = {
   正东: { en: 'East', zh: '正东', es: 'Este', pt: 'Leste' }, 正南: { en: 'South', zh: '正南', es: 'Sur', pt: 'Sul' }, 正西: { en: 'West', zh: '正西', es: 'Oeste', pt: 'Oeste' }, 正北: { en: 'North', zh: '正北', es: 'Norte', pt: 'Norte' },
   东: { en: 'East', zh: '东', es: 'Este', pt: 'Leste' }, 南: { en: 'South', zh: '南', es: 'Sur', pt: 'Sul' }, 西: { en: 'West', zh: '西', es: 'Oeste', pt: 'Oeste' }, 北: { en: 'North', zh: '北', es: 'Norte', pt: 'Norte' },
   东南: { en: 'Southeast', zh: '东南', es: 'Sureste', pt: 'Sudeste' }, 西南: { en: 'Southwest', zh: '西南', es: 'Suroeste', pt: 'Sudoeste' }, 东北: { en: 'Northeast', zh: '东北', es: 'Noreste', pt: 'Nordeste' }, 西北: { en: 'Northwest', zh: '西北', es: 'Noroeste', pt: 'Noroeste' },
 };
 const dir = (d: string, lang: Lang) => (DIR[d] ? pick(DIR[d], lang) : d);
 
-const ANIMAL: Record<string, L3> = {
+export const ANIMAL: Record<string, L3> = {
   鼠: { en: 'Rat', zh: '鼠', es: 'Rata', pt: 'Rato' }, 牛: { en: 'Ox', zh: '牛', es: 'Buey', pt: 'Boi' }, 虎: { en: 'Tiger', zh: '虎', es: 'Tigre', pt: 'Tigre' }, 兔: { en: 'Rabbit', zh: '兔', es: 'Conejo', pt: 'Coelho' },
   龙: { en: 'Dragon', zh: '龙', es: 'Dragón', pt: 'Dragão' }, 蛇: { en: 'Snake', zh: '蛇', es: 'Serpiente', pt: 'Serpente' }, 马: { en: 'Horse', zh: '马', es: 'Caballo', pt: 'Cavalo' }, 羊: { en: 'Goat', zh: '羊', es: 'Cabra', pt: 'Cabra' },
   猴: { en: 'Monkey', zh: '猴', es: 'Mono', pt: 'Macaco' }, 鸡: { en: 'Rooster', zh: '鸡', es: 'Gallo', pt: 'Galo' }, 狗: { en: 'Dog', zh: '狗', es: 'Perro', pt: 'Cão' }, 猪: { en: 'Pig', zh: '猪', es: 'Cerdo', pt: 'Porco' },

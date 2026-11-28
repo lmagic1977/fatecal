@@ -1,6 +1,6 @@
 import Footer from './Footer';
 import { GUIDES, GUIDE_SLUGS, GOAT_2027, NEUTRAL_2027, animalName, elementName, zodiacYears, type GuideSlug } from '@/lib/guides';
-import { langPrefix, featuredMonths, type L } from '@/lib/goodDays';
+import { langPrefix, featuredMonths, type GL as L } from '@/lib/goodDays';
 
 const UI = {
   en: { guides: 'Guides', cta: 'Get dates matched to your own chart, free', ctaH: 'Your chart, your calendar', ctaP: 'FateCal scores each plan in your calendar against your BaZi chart and the almanac, and suggests a better day or hour.', year: 'Year', animal: 'Animal', element: 'Element', starts: 'Chinese New Year', sign: 'Sign', note: 'What tradition says', more: 'More guides', goodDays: 'Good days by month', born: 'Born', also: 'Born in', },

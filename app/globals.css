@@ -565,3 +565,15 @@ textarea.growbox:placeholder-shown { white-space: nowrap; overflow: hidden; text
 .leaflet-tooltip.dirtip.good { color: #1F7A50; }
 .leaflet-tooltip.dirtip.bad { color: #C0303A; }
 .leaflet-tooltip.dirtip.nesw { color: #5B5880; font-size: 14px; }
+.gd-kicker{margin:16px 0 0;color:#6D5DF5;font-weight:700}
+.al-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.al-facts div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.al-facts span,.al-facts small{font-size:13px;color:#55526b}
+.al-yiji{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.al-yiji section{border-radius:16px;padding:12px 16px}
+.al-yiji h2{margin:0 0 6px;font-size:18px}.al-yiji p{margin:0;line-height:1.6}
+.al-yi{background:#EAF7EF}.al-yi h2{color:#2f8a4e}
+.al-ji{background:#FCEDEA}.al-ji h2{color:#c0503d}
+.al-dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.al-dirs div{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.al-dirs b{font-size:18px;color:#5B4BD6}.al-dirs span{font-size:13px;color:#55526b}
