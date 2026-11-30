@@ -577,3 +577,11 @@ textarea.growbox:placeholder-shown { white-space: nowrap; overflow: hidden; text
 .al-dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .al-dirs div{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .al-dirs b{font-size:18px;color:#5B4BD6}.al-dirs span{font-size:13px;color:#55526b}
+
+/* free first reading on the landing page */
+.peek { margin: 0 20px 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.peek .stack { display: flex; flex-direction: column; gap: 10px; }
+.peek-who { display: flex; align-items: center; gap: 12px; }
+.peek-emoji { font-size: 40px; line-height: 1; }
+.peek-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.peek-list li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed rgba(0,0,0,.08); padding-bottom: 6px; }

@@ -14,11 +14,18 @@ declare global {
   }
 }
 
+const cookie = (n: string) => (typeof document === 'undefined' ? undefined : document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1]);
+
+// Browser pixel + the same event server-side (Conversions API), sharing one event_id so Meta dedupes.
 export function trackMeta(event: string, params?: Record<string, unknown>) {
   try {
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', event, params);
-    }
+    if (typeof window === 'undefined') return;
+    const eventId = `${event}.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;
+    if (typeof window.fbq === 'function') window.fbq('track', event, params, { eventID: eventId });
+    fetch('/api/meta', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ event, eventId, params, url: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc') }),
+    }).catch(() => {});
   } catch { /* tracking must never break the app */ }
 }
 

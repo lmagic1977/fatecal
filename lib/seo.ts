@@ -29,14 +29,14 @@ export const HOME_META: Record<HL, { title: string; description: string; keyword
     keywords: ['八字日历', '黄道吉日', '老黄历', '择日', '吉日查询', '风水', '流年飞星', '随身吉历'],
   },
   es: {
-    title: 'FateCal: Mejor momento. Mejores planes. Con el poder del BaZi',
-    description: 'FateCal lee tu carta BaZi (Cuatro Pilares) y tu agenda, puntúa cada plan según el almanaque chino y sugiere un mejor día u hora. Incluye direcciones de feng shui, estrellas voladoras y un asesor con IA.',
-    keywords: ['calendario BaZi', 'Cuatro Pilares del Destino', 'almanaque chino', 'días propicios', 'feng shui'],
+    title: 'Horóscopo chino gratis: tu animal, tu elemento y tu suerte de hoy | FateCal',
+    description: 'Descubre gratis tu animal del horóscopo chino y tu elemento, y mira cada día tu suerte: color, número y dirección de la suerte, qué hacer y qué evitar. Según el BaZi y el almanaque chino tradicional.',
+    keywords: ['horóscopo chino', 'horóscopo chino de hoy', 'signo chino', 'calendario BaZi', 'Cuatro Pilares del Destino', 'almanaque chino', 'días propicios', 'feng shui'],
   },
   pt: {
-    title: 'FateCal: Melhor momento. Melhores planos. Com o poder do BaZi',
-    description: 'O FateCal lê seu mapa BaZi (Quatro Pilares) e sua agenda, dá nota a cada plano segundo o almanaque chinês e sugere um dia ou horário melhor. Inclui direções de feng shui, estrelas voadoras e um consultor com IA.',
-    keywords: ['calendário BaZi', 'Quatro Pilares do Destino', 'almanaque chinês', 'dias favoráveis', 'horóscopo chinês', 'feng shui'],
+    title: 'Horóscopo chinês grátis: seu animal, seu elemento e sua sorte de hoje | FateCal',
+    description: 'Descubra grátis seu animal do horóscopo chinês e seu elemento, e veja todo dia sua sorte: cor, número e direção da sorte, o que fazer e o que evitar. Segundo o BaZi e o almanaque chinês tradicional.',
+    keywords: ['horóscopo chinês', 'horóscopo chinês hoje', 'signo chinês', 'calendário BaZi', 'Quatro Pilares do Destino', 'almanaque chinês', 'dias favoráveis', 'horóscopo chinês', 'feng shui'],
   },
 };
 

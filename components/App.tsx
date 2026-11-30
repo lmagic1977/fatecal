@@ -1,5 +1,6 @@
 'use client';
 
+import QuickPeek, { PEEK_KEY } from './QuickPeek';
 import { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BirthInput, CalEvent, Category, Chart, computeChart, readEvent, scoreDay, dayActivities, activityName, reasonText, ANIMAL_ES, ANIMAL_PT, STEM, BRANCH, ELEMENT_NAME, Element, HIDDEN,
@@ -16,11 +17,11 @@ import { dailyTips } from '@/lib/dailyTips';
 import dynamic from 'next/dynamic';
 const DirectionMap = dynamic(() => import('./DirectionMap'), { ssr: false });
 import { isNativeApp, isIosApp, phoneCalendarAllowed, phoneCalendarEvents, notificationsAllowed, setReminders, hashId, nativeSpeechReady, startNativeSpeech, stopNativeSpeech, photosOk, type Reminder } from '@/lib/native';
-import { LIMITS, PRICES, TRIAL_DAYS, money, type Interval, type Limits, type Plan } from '@/lib/plans';
+import { LIMITS, PRICES, TRIAL_DAYS, money, priceTable, fmtMoney, type Cur, type Interval, type Limits, type Plan } from '@/lib/plans';
 import { trackMeta, trackMetaOnce, markRegistrationPending, consumeRegistrationPending } from '@/lib/meta';
 
 // ---------------- billing ----------------
-interface BillInfo { plan: Plan; limits: Limits; billing: boolean; premiumOpen: boolean; status?: string; interval?: Interval; periodEnd?: string; trialEnd?: string; cancelAtPeriodEnd?: boolean; trialAvailable?: boolean; hasCustomer?: boolean; askedToday?: number; grantUntil?: string }
+interface BillInfo { plan: Plan; limits: Limits; billing: boolean; premiumOpen: boolean; status?: string; interval?: Interval; periodEnd?: string; trialEnd?: string; cancelAtPeriodEnd?: boolean; trialAvailable?: boolean; hasCustomer?: boolean; askedToday?: number; grantUntil?: string; currency?: Cur }
 const PROMO_KEY = 'fatecal.promo';
 const REF_KEY = 'fatecal.ref';
 const SRC_KEY = 'fatecal.src';
@@ -187,15 +188,16 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
   useEffect(() => {
     if (!account || !bill.status) return;
     const me = account.email || account.name || 'me';
-    const paid = bill.plan === 'basic' || bill.plan === 'premium' ? PRICES[bill.plan][bill.interval ?? 'month'].cents / 100 : undefined;
-    if (bill.status === 'trialing') trackMetaOnce(`fatecal.metaTrial:${me}`, 'StartTrial', { value: paid, currency: 'USD' });
-    if (bill.status === 'active') trackMetaOnce(`fatecal.metaSub:${me}:${bill.periodEnd ?? ''}`, 'Subscribe', { value: paid, currency: 'USD' });
+    const CUR = (bill.currency ?? 'usd').toUpperCase();
+    const paid = bill.plan === 'basic' || bill.plan === 'premium' ? priceTable(bill.currency)[bill.plan][bill.interval ?? 'month'].cents / 100 : undefined;
+    if (bill.status === 'trialing') trackMetaOnce(`fatecal.metaTrial:${me}`, 'StartTrial', { value: paid, currency: CUR });
+    if (bill.status === 'active') trackMetaOnce(`fatecal.metaSub:${me}:${bill.periodEnd ?? ''}`, 'Subscribe', { value: paid, currency: CUR });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bill.status, bill.periodEnd, account]);
   async function upgrade(plan: 'basic' | 'premium' = 'basic', interval: Interval = 'month') {
     const r = await fetch('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan, interval, lang }) }).catch(() => null);
     const j = r ? await r.json().catch(() => null) : null;
-    if (j?.url) { trackMeta('InitiateCheckout', { content_name: plan, value: PRICES[plan][interval].cents / 100, currency: 'USD' }); location.href = j.url; return; }
+    if (j?.url) { trackMeta('InitiateCheckout', { content_name: plan, value: priceTable(bill.currency)[plan][interval].cents / 100, currency: (bill.currency ?? 'usd').toUpperCase() }); location.href = j.url; return; }
     if (r?.status === 409) { manage(); return; }
     setTab('settings'); setBillNote('unavailable');
   }
@@ -429,7 +431,7 @@ function Onboarding({ lang, setLang, initial, onDone, onCancel, account = null, 
   const t = T[lang];
   const b = initial?.birth;
   const [name, setName] = useState(initial?.name ?? '');
-  const [date, setDate] = useState(b ? `${b.year}-${pad(b.month)}-${pad(b.day)}` : '');
+  const [date, setDate] = useState(() => b ? `${b.year}-${pad(b.month)}-${pad(b.day)}` : (typeof window !== 'undefined' && localStorage.getItem(PEEK_KEY)) || '');
   const [time, setTime] = useState(b && !b.hourUnknown ? `${pad(b.hour)}:${pad(b.minute)}` : '');
   const [unknown, setUnknown] = useState(!!b?.hourUnknown);
   const [place, setPlace] = useState(initial?.place ?? '');
@@ -525,12 +527,13 @@ function Landing({ lang, setLang, providers, onDone }: { lang: Lang; setLang: (l
         <h1 className="display">{l.h1a}<br /><span>{l.h1b}</span></h1>
         <p className="lead">{l.sub}</p>
         <div className="row gap wrap">
-          <button className="primary" onClick={() => go('start')}>{l.start}</button>
+          <button className="primary" onClick={() => go('peek')}>{l.start}</button>
           <button className="ghost" onClick={() => go('demo')}>{l.tryIt}</button>
         </div>
         <p className="tiny">{l.tryNote}</p>
       </div>
-      {/* sign-up right under the headline, so Google / email / phone are visible without scrolling far */}
+      {/* a free first reading before any sign-up; then the sign-up right under it */}
+      <QuickPeek lang={lang} onSave={() => go('start')} />
       {ACCOUNTS_ON && <div id="start"><SignUp lang={lang} providers={providers} /></div>}
 
       <section id="demo" className="demo" aria-label={l.demoLabel}>
@@ -1869,8 +1872,8 @@ function PlanCard({ lang, note }: { lang: Lang; note: string }) {
             {!paidLive && info.grantUntil ? b.giftUntil(d(info.grantUntil)) : info.status === 'trialing' && info.trialEnd ? b.trialEnds(d(info.trialEnd)) : info.cancelAtPeriodEnd ? b.ends(d(info.periodEnd)) : info.periodEnd ? b.renews(d(info.periodEnd)) : ''}
           </p>
           {paidLive && info.interval && (() => {
-            const pr = PRICES[info.plan as 'basic' | 'premium'];
-            const fmt = (iv: Interval) => `${money(pr[iv].cents)}${iv === 'month' ? b.perMonth : b.perYear}`;
+            const pr = priceTable(info.currency)[info.plan as 'basic' | 'premium'];
+            const fmt = (iv: Interval) => `${fmtMoney(pr[iv].cents, info.currency)}${iv === 'month' ? b.perMonth : b.perYear}`;
             return <p className="small">{b.current(fmt(info.interval!), fmt(info.interval === 'month' ? 'year' : 'month'))}</p>;
           })()}
           {info.hasCustomer && <button className="ghost" onClick={manage}>{b.manage}</button>}
@@ -1885,11 +1888,11 @@ function PlanCard({ lang, note }: { lang: Lang; note: string }) {
           </div>
           <div className="tiers">
             {tiers.map((tier) => {
-              const price = tier.id === 'free' ? null : PRICES[tier.id][iv];
+              const price = tier.id === 'free' ? null : priceTable(info.currency)[tier.id][iv];
               const open = tier.id === 'basic' || (tier.id === 'premium' && info.premiumOpen);
               return (
                 <div key={tier.id} className={`tier ${tier.id} ${tier.id === 'basic' ? 'hl' : ''}`}>
-                  <div className="row between"><b>{b[tier.id]}</b>{price ? <span><b>{money(price.cents)}</b><span className="tiny">{iv === 'month' ? b.perMonth : b.perYear}</span></span> : <b>$0</b>}</div>
+                  <div className="row between"><b>{b[tier.id]}</b>{price ? <span><b>{fmtMoney(price.cents, info.currency)}</b><span className="tiny">{iv === 'month' ? b.perMonth : b.perYear}</span></span> : <b>{fmtMoney(0, info.currency).replace(/[,.]00$/, '')}</b>}</div>
                   <ul>{tier.list.map((x) => <li key={x}>{x}</li>)}</ul>
                   {tier.id !== 'free' && (open
                     ? <button className="primary" disabled={busy} onClick={() => { setBusy(true); upgrade(tier.id as 'basic' | 'premium', iv); }}>{info.trialAvailable !== false ? b.trial(TRIAL_DAYS) : b.upgrade(b[tier.id])}</button>

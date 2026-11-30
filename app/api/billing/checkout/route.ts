@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/guard';
 import { readSub, writeSub } from '@/lib/billing';
-import { PREMIUM_OPEN, TRIAL_DAYS } from '@/lib/plans';
+import { PREMIUM_OPEN, TRIAL_DAYS, curFor, priceTable } from '@/lib/plans';
 import { priceFor, stripe, stripeEnabled } from '@/lib/stripe';
 import { SITE_URL } from '@/lib/site';
 
@@ -16,6 +16,9 @@ export async function POST(req: Request) {
   const plan = b.plan === 'premium' ? 'premium' : 'basic';
   if (plan === 'premium' && !PREMIUM_OPEN) return NextResponse.json({ error: 'not_open' }, { status: 400 });
   const interval = b.interval === 'year' ? 'year' : 'month';
+  const cur = curFor(req.headers.get('x-vercel-ip-country'));
+  // Pix (Pix Automático mandates) for Brazil, once it is switched on in the Stripe dashboard and STRIPE_PIX=1
+  const pix = cur === 'brl' && process.env.STRIPE_PIX === '1' && interval === 'month';
   const s = stripe();
   const sub = await readSub(u.uid);
   // already paying: send them to manage it instead of a second subscription
@@ -30,7 +33,11 @@ export async function POST(req: Request) {
   const session = await s.checkout.sessions.create({
     mode: 'subscription',
     customer: customerId,
-    line_items: [{ price: await priceFor(plan, interval), quantity: 1 }],
+    line_items: [{ price: await priceFor(plan, interval, cur), quantity: 1 }],
+    ...(pix ? {
+      payment_method_types: ['card', 'pix'],
+      payment_method_options: { pix: { mandate_options: { reference: 'FateCal', amount: priceTable(cur)[plan][interval].cents * 2, amount_type: 'maximum', payment_schedule: 'monthly' } } } as any,
+    } : {}),
     subscription_data: {
       metadata: { fatecal_uid: u.uid },
       ...(sub.trialUsed ? {} : { trial_period_days: TRIAL_DAYS, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } }),

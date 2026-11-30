@@ -6,6 +6,16 @@ export const PRICES: Record<Exclude<Plan, 'free'>, Record<Interval, { cents: num
   basic: { month: { cents: 599, lookup: 'fatecal_basic_monthly' }, year: { cents: 4799, lookup: 'fatecal_basic_yearly' } },
   premium: { month: { cents: 999, lookup: 'fatecal_premium_monthly' }, year: { cents: 7999, lookup: 'fatecal_premium_yearly' } },
 };
+// Brazil pays in reais (and can use Pix). Same plans, local price points.
+export type Cur = 'usd' | 'brl';
+export const PRICES_BRL: typeof PRICES = {
+  basic: { month: { cents: 1490, lookup: 'fatecal_basic_monthly_brl' }, year: { cents: 11990, lookup: 'fatecal_basic_yearly_brl' } },
+  premium: { month: { cents: 2490, lookup: 'fatecal_premium_monthly_brl' }, year: { cents: 19990, lookup: 'fatecal_premium_yearly_brl' } },
+};
+export const priceTable = (cur: Cur = 'usd') => (cur === 'brl' ? PRICES_BRL : PRICES);
+export const fmtMoney = (cents: number, cur: Cur = 'usd') => (cur === 'brl' ? `R$${(cents / 100).toFixed(2).replace('.', ',')}` : `$${(cents / 100).toFixed(2)}`);
+// Country from Vercel's edge header; Brazil → reais.
+export const curFor = (country?: string | null): Cur => (country?.toUpperCase() === 'BR' ? 'brl' : 'usd');
 export const TRIAL_DAYS = 7;
 // Premium checkout opens once its own features (compatibility, morning email) ship.
 export const PREMIUM_OPEN = false;

@@ -51,7 +51,7 @@ export interface DailyTips {
 }
 
 export function dailyTips(chart: Chart, date: Date, verdict: 'good' | 'mixed' | 'poor' | string, lang: Lang, word?: string): DailyTips {
-  const W = word || (lang === 'zh' ? '今天' : lang === 'es' ? 'Hoy' : 'Today');
+  const W = word || (lang === 'zh' ? '今天' : lang === 'es' ? 'Hoy' : lang === 'pt' ? 'Hoje' : 'Today');
   const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
   const lunar = Solar.fromDate(noon).getLunar();
   const gz = lunar.getDayInGanZhi();
