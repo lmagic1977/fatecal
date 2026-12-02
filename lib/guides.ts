@@ -1,15 +1,16 @@
 import { Lunar } from 'lunar-javascript';
-import type { GL as L } from './goodDays';
+import type { L } from './goodDays';
 
-// Evergreen SEO guides (en / zh / es). Text is written as cultural tradition, never as a promise.
+// Evergreen SEO guides (en / zh / es / pt). Text is written as cultural tradition, never as a promise.
 export const GUIDE_SLUGS = ['what-is-bazi', 'year-of-the-fire-goat-2027', 'chinese-zodiac'] as const;
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
 
 export const ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
 const ANIMAL_ZH = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
 const ANIMAL_ES = ['Rata', 'Buey', 'Tigre', 'Conejo', 'Dragón', 'Serpiente', 'Caballo', 'Cabra', 'Mono', 'Gallo', 'Perro', 'Cerdo'];
-const EL = { en: ['Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth', 'Metal', 'Metal', 'Water', 'Water'], zh: ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'], es: ['Madera', 'Madera', 'Fuego', 'Fuego', 'Tierra', 'Tierra', 'Metal', 'Metal', 'Agua', 'Agua'] };
-export const animalName = (i: number, l: L) => (l === 'zh' ? ANIMAL_ZH[i] : l === 'es' ? ANIMAL_ES[i] : ANIMALS[i]);
+const ANIMAL_PT = ['Rato', 'Boi', 'Tigre', 'Coelho', 'Dragão', 'Serpente', 'Cavalo', 'Cabra', 'Macaco', 'Galo', 'Cão', 'Porco'];
+const EL = { en: ['Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth', 'Metal', 'Metal', 'Water', 'Water'], zh: ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'], es: ['Madera', 'Madera', 'Fuego', 'Fuego', 'Tierra', 'Tierra', 'Metal', 'Metal', 'Agua', 'Agua'], pt: ['Madeira', 'Madeira', 'Fogo', 'Fogo', 'Terra', 'Terra', 'Metal', 'Metal', 'Água', 'Água'] };
+export const animalName = (i: number, l: L) => (l === 'zh' ? ANIMAL_ZH[i] : l === 'es' ? ANIMAL_ES[i] : l === 'pt' ? ANIMAL_PT[i] : ANIMALS[i]);
 
 // Zodiac year table: Chinese New Year date, animal and element for each year
 export function zodiacYears(from = 1930, to = 2035) {
@@ -23,15 +24,15 @@ export const elementName = (e: number, l: L) => EL[l][e];
 
 // 2027 丁未: traditional relationships of each sign with the year (太岁)
 export const GOAT_2027: Record<number, { tag: Record<L, string>; tone: 'good' | 'mixed' | 'care' }> = {
-  7: { tone: 'care', tag: { en: 'Your own year (běn mìng nián): tradition says move steadily and avoid big gambles; red is the classic lucky color.', zh: '本命年（值太岁）：传统上讲求稳，少冒大险；红色是传统的吉祥色。', es: 'Tu propio año (běn mìng nián): la tradición aconseja avanzar con calma y evitar grandes apuestas; el rojo es el color de la suerte.' } },
-  1: { tone: 'care', tag: { en: 'Clashes with the year (Ox–Goat clash): expect change; plan big moves carefully and leave buffer time.', zh: '冲太岁（丑未相冲）：变动较多，大事多做准备，时间上留余地。', es: 'Choca con el año (Buey–Cabra): espera cambios; planifica con cuidado y deja margen de tiempo.' } },
-  10: { tone: 'care', tag: { en: 'Punishes and breaks the year (Dog–Goat): small frictions; keep agreements in writing.', zh: '刑太岁、破太岁（戌未）：小摩擦多，约定最好白纸黑字。', es: 'Castiga y rompe el año (Perro–Cabra): pequeños roces; deja los acuerdos por escrito.' } },
-  0: { tone: 'care', tag: { en: 'Harms the year (Rat–Goat): watch for misunderstandings with colleagues and friends.', zh: '害太岁（子未相害）：注意人际误会，多沟通。', es: 'Perjudica al año (Rata–Cabra): cuidado con malentendidos con colegas y amigos.' } },
-  6: { tone: 'good', tag: { en: 'Combines with the year (Horse–Goat harmony): a cooperative year; good for partnerships.', zh: '六合太岁（午未相合）：贵人多，合作顺。', es: 'Se combina con el año (Caballo–Cabra): un año de cooperación; bueno para asociarse.' } },
-  3: { tone: 'good', tag: { en: 'In a trine with the year (Pig–Rabbit–Goat): support from your circle.', zh: '三合太岁（亥卯未）：身边容易得到帮助。', es: 'En trígono con el año (Cerdo–Conejo–Cabra): apoyo de tu entorno.' } },
-  11: { tone: 'good', tag: { en: 'In a trine with the year (Pig–Rabbit–Goat): support from your circle.', zh: '三合太岁（亥卯未）：身边容易得到帮助。', es: 'En trígono con el año (Cerdo–Conejo–Cabra): apoyo de tu entorno.' } },
+  7: { tone: 'care', tag: { en: 'Your own year (běn mìng nián): tradition says move steadily and avoid big gambles; red is the classic lucky color.', zh: '本命年（值太岁）：传统上讲求稳，少冒大险；红色是传统的吉祥色。', es: 'Tu propio año (běn mìng nián): la tradición aconseja avanzar con calma y evitar grandes apuestas; el rojo es el color de la suerte.', pt: 'Seu próprio ano (běn mìng nián): a tradição aconselha ir com calma e evitar grandes apostas; o vermelho é a cor da sorte.' } },
+  1: { tone: 'care', tag: { en: 'Clashes with the year (Ox–Goat clash): expect change; plan big moves carefully and leave buffer time.', zh: '冲太岁（丑未相冲）：变动较多，大事多做准备，时间上留余地。', es: 'Choca con el año (Buey–Cabra): espera cambios; planifica con cuidado y deja margen de tiempo.', pt: 'Choca com o ano (Boi–Cabra): espere mudanças; planeje com cuidado e deixe folga no tempo.' } },
+  10: { tone: 'care', tag: { en: 'Punishes and breaks the year (Dog–Goat): small frictions; keep agreements in writing.', zh: '刑太岁、破太岁（戌未）：小摩擦多，约定最好白纸黑字。', es: 'Castiga y rompe el año (Perro–Cabra): pequeños roces; deja los acuerdos por escrito.', pt: 'Pune e rompe o ano (Cão–Cabra): pequenos atritos; deixe os acordos por escrito.' } },
+  0: { tone: 'care', tag: { en: 'Harms the year (Rat–Goat): watch for misunderstandings with colleagues and friends.', zh: '害太岁（子未相害）：注意人际误会，多沟通。', es: 'Perjudica al año (Rata–Cabra): cuidado con malentendidos con colegas y amigos.', pt: 'Prejudica o ano (Rato–Cabra): cuidado com mal-entendidos com colegas e amigos.' } },
+  6: { tone: 'good', tag: { en: 'Combines with the year (Horse–Goat harmony): a cooperative year; good for partnerships.', zh: '六合太岁（午未相合）：贵人多，合作顺。', es: 'Se combina con el año (Caballo–Cabra): un año de cooperación; bueno para asociarse.', pt: 'Combina com o ano (Cavalo–Cabra): um ano de cooperação; bom para parcerias.' } },
+  3: { tone: 'good', tag: { en: 'In a trine with the year (Pig–Rabbit–Goat): support from your circle.', zh: '三合太岁（亥卯未）：身边容易得到帮助。', es: 'En trígono con el año (Cerdo–Conejo–Cabra): apoyo de tu entorno.', pt: 'Em trígono com o ano (Porco–Coelho–Cabra): apoio das pessoas ao seu redor.' } },
+  11: { tone: 'good', tag: { en: 'In a trine with the year (Pig–Rabbit–Goat): support from your circle.', zh: '三合太岁（亥卯未）：身边容易得到帮助。', es: 'En trígono con el año (Cerdo–Conejo–Cabra): apoyo de tu entorno.', pt: 'Em trígono com o ano (Porco–Coelho–Cabra): apoio das pessoas ao seu redor.' } },
 };
-export const NEUTRAL_2027: Record<L, string> = { en: 'No special relationship with the year: a steady background; your own BaZi chart matters more.', zh: '与太岁无特别关系：整体平稳，更要看自己的八字。', es: 'Sin relación especial con el año: un fondo estable; tu carta BaZi importa más.' };
+export const NEUTRAL_2027: Record<L, string> = { en: 'No special relationship with the year: a steady background; your own BaZi chart matters more.', zh: '与太岁无特别关系：整体平稳，更要看自己的八字。', es: 'Sin relación especial con el año: un fondo estable; tu carta BaZi importa más.', pt: 'Sem relação especial com o ano: um pano de fundo estável; seu mapa BaZi conta mais.' };
 
 type Section = { h: string; p: string[] };
 export interface Guide { title: string; desc: string; h1: string; lead: string; sections: Section[] }
@@ -77,6 +78,19 @@ export const GUIDES: Record<GuideSlug, Record<L, Guide>> = {
         { h: '¿Es científico?', p: ['No. El BaZi es una tradición cultural, no una ciencia, y no hay evidencia de que prediga resultados. Muchas personas lo usan como una segunda mirada a sus planes. Los hechos reales y el consejo profesional siempre van primero.'] },
       ],
     },
+    pt: {
+      title: 'O que é BaZi? A astrologia chinesa dos Quatro Pilares | FateCal',
+      desc: 'O BaZi (Quatro Pilares do Destino) explicado de forma simples: os oito caracteres, os cinco elementos, seu Mestre do Dia e como ele é usado para escolher bons dias e horários.',
+      h1: 'O que é BaZi? Os Quatro Pilares do Destino, explicados',
+      lead: 'O BaZi (八字, «oito caracteres») é um sistema de astrologia chinesa que transforma o ano, mês, dia e hora do seu nascimento em quatro pilares de dois caracteres cada. Tem mais de mil anos e ainda é muito usado para escolher datas de casamentos, mudanças e inaugurações.',
+      sections: [
+        { h: 'Os quatro pilares e os oito caracteres', p: ['Cada pilar é um par: um tronco celestial em cima e um ramo terrestre embaixo. O pilar do ano fala das suas raízes e da família, o do mês da sua criação e do ambiente de trabalho, o do dia de você mesmo, e o da hora dos anos mais tarde e dos planos de longo prazo.', 'Os ramos terrestres são os doze animais do horóscopo chinês. Seu animal é o ramo do seu pilar do ano.'] },
+        { h: 'Os cinco elementos', p: ['Cada caractere pertence a um de cinco elementos: madeira, fogo, terra, metal e água. Eles se nutrem em um ciclo (a madeira alimenta o fogo, o fogo cria terra, a terra gera metal, o metal leva água, a água nutre a madeira) e se controlam em outro.', 'Contar os elementos do seu mapa mostra quais sobram e quais faltam. Os que equilibram o seu mapa são os seus elementos favoráveis.'] },
+        { h: 'Seu Mestre do Dia', p: ['O caractere de cima do seu pilar do dia é o seu Mestre do Dia: o elemento que representa você. Um Mestre forte se beneficia de elementos que usam a sua energia; um fraco, dos que o nutrem.'] },
+        { h: 'Como ele é usado para escolher o momento', p: ['Cada ano, mês, dia e bloco de duas horas tem o seu próprio pilar. Quando ele apoia o seu mapa, as coisas costumam fluir; quando choca com o seu ramo do dia, os planos tendem a mudar. Junto com o almanaque tradicional (黄历), é assim que funciona a escolha de datas (择日).', 'O FateCal faz isso automaticamente: lê sua agenda, dá uma nota a cada plano segundo o seu mapa e o almanaque, e sugere um horário melhor quando não combina com você.'] },
+        { h: 'É científico?', p: ['Não. O BaZi é uma tradição cultural, não uma ciência, e não há evidência de que preveja resultados. Muitas pessoas o usam como um segundo olhar sobre os seus planos. Os fatos reais e a orientação profissional sempre vêm primeiro.'] },
+      ],
+    },
   },
   'year-of-the-fire-goat-2027': {
     en: {
@@ -112,6 +126,17 @@ export const GUIDES: Record<GuideSlug, Record<L, Guide>> = {
         { h: 'Planifica tu año', p: ['Usa los días propicios generales para las fechas importantes y luego compáralos con tu propia carta. FateCal hace ambas cosas: puntúa cada plan de tu calendario y sugiere mejores días.'] },
       ],
     },
+    pt: {
+      title: '2027, Ano da Cabra de Fogo: datas, significado e seu signo | FateCal',
+      desc: 'O Ano Novo chinês de 2027 é em 6 de fevereiro e começa o Ano da Cabra de Fogo (丁未). O que significa, quais signos chocam ou combinam com ele e como planejar o seu ano.',
+      h1: '2027, Ano da Cabra de Fogo (丁未): datas, significado e seu signo',
+      lead: 'O Ano Novo chinês de 2027 cai no sábado, 6 de fevereiro de 2027, e começa o Ano da Cabra de Fogo (丁未, Ding Wei), que vai até 25 de janeiro de 2028. No BaZi e no feng shui, o ano costuma ser contado a partir do Li Chun (立春), por volta de 4 de fevereiro de 2027.',
+      sections: [
+        { h: 'O que significa «Cabra de Fogo»', p: ['Cada ano combina um de dez troncos celestiais com um de doze animais. 2027 une 丁 (fogo yin, quente e concentrado como uma vela) com 未 (a Cabra, ramo de terra). Pela tradição, sugere um ano que premia o cuidado, o ofício e a gentileza mais do que a força. A última Cabra de Fogo foi em 1967.'] },
+        { h: 'Como cada signo se relaciona com 2027', p: ['Na tradição, a relação do seu animal com o animal do ano (Tai Sui, 太岁) dá o tom do ano. Veja a tabela. São notas gerais para todos os nascidos naquele ano; o seu mapa BaZi completo diz muito mais.'] },
+        { h: 'Planeje o seu ano', p: ['Use os dias favoráveis gerais para as datas importantes e depois compare com o seu próprio mapa. O FateCal faz as duas coisas: dá uma nota a cada plano da sua agenda e sugere dias melhores.'] },
+      ],
+    },
   },
   'chinese-zodiac': {
     en: {
@@ -142,6 +167,16 @@ export const GUIDES: Record<GuideSlug, Record<L, Guide>> = {
       sections: [
         { h: 'Los doce animales', p: ['Rata, Buey, Tigre, Conejo, Dragón, Serpiente, Caballo, Cabra, Mono, Gallo, Perro y Cerdo se repiten cada 12 años. Cada año tiene además un elemento (madera, fuego, tierra, metal o agua), que se repite cada 10 años: un ciclo de 60 años.'] },
         { h: 'Tu animal es solo uno de ocho caracteres', p: ['El animal es la rama de tu pilar del año. Tu carta BaZi completa tiene ocho caracteres, y el pilar del día, no el del año, te representa. Por eso dos personas del mismo animal pueden ser muy diferentes.'] },
+      ],
+    },
+    pt: {
+      title: 'Horóscopo chinês por ano: qual é o meu animal? (1930–2035) | FateCal',
+      desc: 'Descubra seu animal e elemento do horóscopo chinês pelo ano de nascimento, com a data exata do Ano Novo chinês de 1930 a 2035. Nasceu em janeiro ou fevereiro? Confira a data.',
+      h1: 'Horóscopo chinês por ano: descubra seu animal e elemento',
+      lead: 'Seu animal do horóscopo chinês depende do ano de nascimento, mas o ano chinês começa no Ano Novo chinês (do fim de janeiro a meados de fevereiro), não em 1º de janeiro. Se você nasceu antes dessa data, o seu animal é o do ano anterior.',
+      sections: [
+        { h: 'Os doze animais', p: ['Rato, Boi, Tigre, Coelho, Dragão, Serpente, Cavalo, Cabra, Macaco, Galo, Cão e Porco se repetem a cada 12 anos. Cada ano também tem um elemento (madeira, fogo, terra, metal ou água), que se repete a cada 10 anos: um ciclo de 60 anos.'] },
+        { h: 'Seu animal é só um de oito caracteres', p: ['O animal é o ramo do seu pilar do ano. O seu mapa BaZi completo tem oito caracteres, e quem representa você é o pilar do dia, não o do ano. Por isso duas pessoas do mesmo animal podem ser muito diferentes.'] },
       ],
     },
   },

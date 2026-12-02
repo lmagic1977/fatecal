@@ -13,7 +13,7 @@ export function alternates(lang: HL, path: string): Metadata['alternates'] {
   const p = path === '/' ? '' : path;
   return {
     canonical: `${pre(lang)}${p}` || '/',
-    languages: { en: p || '/', 'zh-CN': `/zh${p}`, es: `/es${p}`, ...(p.startsWith('/guides') ? {} : { 'pt-BR': `/pt${p}` }), 'x-default': p || '/' },
+    languages: { en: p || '/', 'zh-CN': `/zh${p}`, es: `/es${p}`, 'pt-BR': `/pt${p}`, 'x-default': p || '/' },
   };
 }
 
