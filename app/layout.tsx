@@ -21,14 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.NEXT_PUBLIC_FB_DOMAIN_VERIFICATION ? (
           <meta name="facebook-domain-verification" content={process.env.NEXT_PUBLIC_FB_DOMAIN_VERIFICATION} />
         ) : null}
-        <script
-          async
-          src="https://tp-em.com/NjAzNTUx.js?t=603551"
-          data-cmp-ab="2"
-        />
+        {/* Affiliate auto-redirects must never intercept the four trial entry pages or the localized reading/signup flow. Keep existing behavior elsewhere on the live website. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var p=location.pathname.replace(/\\/$/,'');var blocked=['/es','/pt','/es/chinese-zodiac-2027','/es/chinese-zodiac-2027/goat','/pt/chinese-zodiac-2027/dog','/pt/chinese-zodiac-2027/dragon'];if(blocked.indexOf(p)!==-1||!['fatecal.com','www.fatecal.com'].includes(location.hostname))return;var s=document.createElement('script');s.async=true;s.src='https://tp-em.com/NjAzNTUx.js?t=603551';s.setAttribute('data-cmp-ab','2');document.head.appendChild(s);})();` }} />
       </head>
       <body>
-        <MetaPixel />
+        {process.env.VERCEL_ENV !== 'preview' && <MetaPixel />}
         {children}
       </body>
     </html>
