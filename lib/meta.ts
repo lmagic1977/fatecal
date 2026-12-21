@@ -19,7 +19,7 @@ const cookie = (n: string) => (typeof document === 'undefined' ? undefined : doc
 // Browser pixel + the same event server-side (Conversions API), sharing one event_id so Meta dedupes.
 export function trackMeta(event: string, params?: Record<string, unknown>) {
   try {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !['fatecal.com', 'www.fatecal.com'].includes(window.location.hostname)) return; // no preview/test advertising events
     const eventId = `${event}.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;
     if (typeof window.fbq === 'function') window.fbq('track', event, params, { eventID: eventId });
     fetch('/api/meta', {

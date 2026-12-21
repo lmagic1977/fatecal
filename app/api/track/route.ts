@@ -9,6 +9,7 @@ export async function POST(req: Request) {
   const u = await currentUser();
   if (!u) return NextResponse.json({ ok: false }, { status: 401 });
   const b = await req.json().catch(() => ({}));
-  await setSource(u.uid, String(b.src ?? '')).catch(() => {});
+  const pilot = process.env.VERCEL_ENV === 'production' && req.headers.get('sec-gpc') !== '1' && req.headers.get('dnt') !== '1' ? b.pilot : undefined;
+  await setSource(u.uid, String(b.src ?? ''), pilot).catch(() => {});
   return NextResponse.json({ ok: true });
 }

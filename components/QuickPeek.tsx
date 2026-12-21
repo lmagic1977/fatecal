@@ -6,6 +6,7 @@ import { ANIMAL_ES, ANIMAL_PT, BRANCH, ELEMENT_NAME, STEM, computeChart, scoreDa
 import { dailyTips } from '@/lib/dailyTips';
 import { T, type Lang } from '@/lib/i18n';
 import { trackMeta } from '@/lib/meta';
+import { currentPilot, pilotStage } from '@/lib/growthPilot';
 
 export const PEEK_KEY = 'fatecal.peek';
 
@@ -51,6 +52,7 @@ export default function QuickPeek({ lang, onSave }: { lang: Lang; onSave: () => 
           e.preventDefault(); if (!ok) return;
           setR(read(date, lang));
           try { localStorage.setItem(PEEK_KEY, date); } catch { /* ignore */ }
+          pilotStage('read');
           trackMeta('ViewContent', { content_name: 'free_reading' });
         }}>
           <label>{s.date}<input type="date" required value={date} min="1900-01-01" max="2100-12-31" onChange={(e) => setDate(e.target.value)} /></label>
@@ -68,7 +70,7 @@ export default function QuickPeek({ lang, onSave }: { lang: Lang; onSave: () => 
             {r.avoid && <li><span className="muted">{s.avoid}</span> <b>{r.avoid}</b></li>}
           </ul>
           {r.clash && <p className="tiny muted">{s.clash} {r.clash} {s.clash2}</p>}
-          <button className="primary" onClick={onSave}>{s.save} →</button>
+          <button className="primary" onClick={() => { pilotStage('save'); onSave(); }}>{currentPilot() && lang === 'es' ? 'Guardar mi carta gratis' : currentPilot() && lang === 'pt' ? 'Salvar meu mapa grátis' : s.save} →</button>
           <p className="tiny muted">{s.saveP}</p>
           <button className="link" onClick={() => setR(null)}>{s.again}</button>
         </div>

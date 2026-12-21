@@ -1,4 +1,5 @@
 import type { Stats } from './accounts';
+import { PILOTS } from './growthPilot';
 
 const PLAN_ZH: Record<string, string> = { basic: '基础版', premium: '高级版' };
 const STATUS_ZH: Record<string, string> = { active: '付费中', trialing: '试用中', past_due: '扣款失败', canceled: '已取消', paused: '暂停' };
@@ -21,6 +22,9 @@ export function renderReport(s: Stats) {
     `赠送码：${gifts}`,
     `邀请带来：今天 ${s.refToday}，近 7 天 ${s.ref7}`,
     `近 7 天注册来源：${Object.entries(s.sources7).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k === 'direct' ? '直接/未知' : k} ${n}`).join('，') || '暂无'}`,
+    '',
+    '生肖 SEO 试点（滚动14天，含今日；每个标签页各阶段最多记一次；单页单阶段每日上限500；非独立访客/非严格同 cohort；首次记录可能包含旧用户）：',
+    ...(s.pilot14 ? PILOTS.map(p => { const n = s.pilot14![p]; return `${p}: 浏览 ${n.view} · 点击 ${n.click} · 读取结果 ${n.read} · 保存按钮 ${n.save} · 首次记录账号 ${s.pilotSignups14[p]}`; }) : ['匿名阶段统计暂不可用（并非0）']),
     '',
     '近 14 天每日新注册：',
     s.byDay.map((d) => `${d.day.slice(5)}  ${'■'.repeat(Math.min(d.n, 40))} ${d.n}`).join('\n'),

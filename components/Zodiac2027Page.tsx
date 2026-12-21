@@ -1,4 +1,6 @@
 import Footer from './Footer';
+import ZodiacPilotCTA from './ZodiacPilotCTA';
+import { pagePilot } from '@/lib/growthPilot';
 import { langPrefix, type L } from '@/lib/goodDays';
 import { animalName } from '@/lib/guides';
 import { HUB, ZODIAC_SLUGS, ZT, zodiac2027 } from '@/lib/zodiac2027';
@@ -35,6 +37,7 @@ export default function Zodiac2027Page({ lang, slug }: { lang: L; slug: string }
   const a = ZODIAC_SLUGS.indexOf(slug);
   const t = ZT[lang], z = zodiac2027(a, lang), pre = langPrefix(lang);
   const path = `${HUB}/${slug}`;
+  const pilot = pagePilot(lang, slug);
   const recent = z.years.filter((y) => y >= 1936 && y <= 2026);
   const faq = [
     { q: t.q1(z.name), a: z.yearNote },
@@ -57,6 +60,7 @@ export default function Zodiac2027Page({ lang, slug }: { lang: L; slug: string }
         <p className="tiny muted"><a href={`${pre}${HUB}`}>{t.hubH1}</a> › {z.name}</p>
         <h1>{t.h1(z.name)}</h1>
         <p className="gd-intro">{t.lead(z.name)}</p>
+        {pilot && (lang === 'es' || lang === 'pt') && <ZodiacPilotCTA lang={lang} pilot={pilot} />}
 
         <section>
           <h2>{t.hYear}</h2>
@@ -96,7 +100,7 @@ export default function Zodiac2027Page({ lang, slug }: { lang: L; slug: string }
           {faq.map((f) => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
         </section>
       </article>
-      <Cta lang={lang} />
+      {pilot && (lang === 'es' || lang === 'pt') ? <ZodiacPilotCTA lang={lang} pilot={pilot} compact /> : <Cta lang={lang} />}
       <h2>{t.other}</h2>
       <ul className="gd-months">
         {ZODIAC_SLUGS.map((s, b) => b !== a && <li key={s}><a href={`${pre}${HUB}/${s}`}>{animalName(b, lang)}</a></li>)}
@@ -108,11 +112,13 @@ export default function Zodiac2027Page({ lang, slug }: { lang: L; slug: string }
 
 export function Zodiac2027Hub({ lang }: { lang: L }) {
   const t = ZT[lang], pre = langPrefix(lang);
+  const pilot = pagePilot(lang);
   return (
     <Shell lang={lang} path={HUB}>
       <article>
         <h1>{t.hubH1}</h1>
         <p className="gd-intro">{t.hubLead}</p>
+        {pilot && lang === 'es' && <ZodiacPilotCTA lang={lang} pilot={pilot} />}
         <div className="gd-tablewrap"><table className="gd-table"><tbody>
           {ZODIAC_SLUGS.map((s, a) => {
             const z = zodiac2027(a, lang);
@@ -120,7 +126,7 @@ export function Zodiac2027Hub({ lang }: { lang: L }) {
           })}
         </tbody></table></div>
       </article>
-      <Cta lang={lang} />
+      {pilot && (lang === 'es' || lang === 'pt') ? <ZodiacPilotCTA lang={lang} pilot={pilot} compact /> : <Cta lang={lang} />}
     </Shell>
   );
 }
