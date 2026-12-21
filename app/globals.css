@@ -585,3 +585,12 @@ textarea.growbox:placeholder-shown { white-space: nowrap; overflow: hidden; text
 .peek-emoji { font-size: 40px; line-height: 1; }
 .peek-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .peek-list li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed rgba(0,0,0,.08); padding-bottom: 6px; }
+
+/* Scoped SEO pilot: a clear, compact first-screen action without moving article content. */
+.zodiac-pilot-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 24px;padding:18px;border:1px solid #dcd5ff;border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.zodiac-pilot-cta b{display:block;color:#352b8c;font-size:18px;line-height:1.35}
+.zodiac-pilot-cta p{font-size:14px;margin:5px 0!important;color:#444057}
+.zodiac-pilot-cta small{display:block;font-size:12px;color:#625d76}
+.zodiac-pilot-cta .primary{flex:none;text-align:center;min-height:44px;white-space:normal}
+.gd-cta>a.btnlink{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+@media(max-width:560px){.zodiac-pilot-cta{align-items:stretch;flex-direction:column;gap:12px;padding:14px;margin:12px 0 20px}.zodiac-pilot-cta .primary{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box}}

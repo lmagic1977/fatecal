@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Privacy Policy · FateCal', alternat
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 19, 2026">
+    <LegalPage title="Privacy Policy" updated="December 21, 2026">
       <h2>The short version</h2>
       <p>Anyone can look at the FateCal home page and demo without an account. To use FateCal itself you sign in with Google, your email address or your mobile number; your birth details, chart and events are then kept privately in your account so they follow you across devices, with a copy in your browser. We do not sell your personal information.</p>
 
@@ -18,6 +18,7 @@ export default function Privacy() {
         <li><b>Google Calendar</b> (if you connect it): with read-only permission, FateCal reads the titles and times of events on your visible calendars from 2 days ago to 60 days ahead, to score them against your chart. We never change, create or delete events. Google gives us a refresh token, which we store encrypted and link only to a random key kept in your browser; event details are sent to your browser and not kept on our servers. When you ask FateBot a question, upcoming event titles and times may be included in what is sent to our AI provider, only to answer that question. Disconnecting in Settings deletes the token and revokes access (you can also remove FateCal at myaccount.google.com/permissions). FateCal&apos;s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements: we do not use it for advertising, do not sell it, and do not use it to train AI models.</li>
         <li><b>Calendar links</b> (iCal/.ics) you connect are fetched by our server so your events can be read. We pass the events back to your browser and do not store the events; the link itself is stored only if you are signed in.</li>
         <li><b>Questions to FateBot</b> are sent from our server, together with the relevant parts of your reading (chart, day scores and upcoming events), to our AI provider, Anthropic, to write the answer. We do not keep a copy of your questions or answers.</li>
+        <li><b>First-party reading experiment</b>: on selected Spanish and Portuguese zodiac pages, we count page views, reading-link clicks, completed free readings and save-button clicks by page label. We keep only daily totals for 30 days, not birth dates, readings, user IDs or full URLs. Temporary tab-local flags prevent repeated counts; we respect Do Not Track and Global Privacy Control. If you create an account after a reading in the same tab, we may attach the fixed page label to your first recorded sign-in to measure registration. We do not send these experiment events to an advertising provider.</li>
         <li><b>Technical logs</b>: our host, Vercel, keeps standard server logs (such as IP address, browser type and request time) for security and reliability.</li>
       </ul>
 

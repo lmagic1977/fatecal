@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { get, list, put } from '@vercel/blob';
 import { PROMOS } from './plans';
+import { isPilot, PILOTS, type Pilot } from './growthPilot';
+import { pilotCounts, type PilotCounts } from './growthStats';
 
 // A tiny sign-up log for the operator: one record per account, plus one per day of first sign-in.
 // Stored privately in Blob; nothing here is shown to other users.
@@ -8,7 +10,7 @@ const h = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 3
 const TZ = 'America/Los_Angeles';
 export const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: TZ }); // YYYY-MM-DD
 
-export interface AccountRec { createdAt: string; provider: string; email?: string; name?: string; lastSeen: string; src?: string }
+export interface AccountRec { createdAt: string; provider: string; email?: string; name?: string; lastSeen: string; src?: string; pilot?: Pilot }
 
 async function readJson<T>(path: string): Promise<T | null> {
   try {
@@ -36,17 +38,25 @@ export async function recordSignIn(uid: string, provider: string, email?: string
 // Called when a signed-in person opens the app. People who signed up before this log existed get a record
 // marked legacy (no sign-up day), and everyone's lastSeen moves to today.
 // Where a new account came from (utm_source / fbclid / referrer), recorded once, within 2 days of sign-up.
-export async function setSource(uid: string, src: string) {
+export async function setSource(uid: string, src: string, pilot?: unknown) {
   const clean = src.toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40);
-  if (!clean) return;
+  if (!clean && !isPilot(pilot)) return;
   const path = `accounts/${h(uid)}.json`;
   const rec = await readJson<AccountRec & { legacy?: boolean }>(path);
-  if (!rec || rec.src || rec.legacy || Date.now() - new Date(rec.createdAt).getTime() > 2 * 86400000) return;
-  await writeJson(path, { ...rec, src: clean });
-  const day = dayKey(new Date(rec.createdAt));
-  const sp = `signups/${day}/${h(uid)}.json`;
+  if (!rec || rec.legacy) return;
+  const age = Date.now() - new Date(rec.createdAt).getTime();
+  const update: Partial<AccountRec> = {};
+  if (clean && !rec.src && age <= 2 * 86400000) update.src = clean;
+  // A successful sign-in after a pilot reading may attribute only a fresh,
+  // first-recorded account. Never overwrites the existing acquisition source.
+  if (isPilot(pilot) && !rec.pilot && age >= 0 && age <= 30 * 60000) update.pilot = pilot;
+  if (!Object.keys(update).length) return;
+  const sp = `signups/${dayKey(new Date(rec.createdAt))}/${h(uid)}.json`;
   const s = await readJson<AccountRec>(sp);
-  if (s) await writeJson(sp, { ...s, src: clean });
+  if (!s) delete update.pilot;
+  if (!Object.keys(update).length) return;
+  await writeJson(path, { ...rec, ...update });
+  if (s) await writeJson(sp, { ...s, ...update });
 }
 
 export async function touch(uid: string, email?: string | null, name?: string | null) {
@@ -80,6 +90,7 @@ export interface Stats {
   activeToday: number;
   subs: Record<string, number>;                  // e.g. { 'basic/active': 2, 'basic/trialing': 1 }
   gifts: Record<string, { used: number; max: number }>;
+  pilot14: PilotCounts | null; pilotSignups14: Record<Pilot, number>;
   refToday: number; ref7: number;                // friends who joined through an invite
 }
 
@@ -94,8 +105,12 @@ export async function stats(): Promise<Stats> {
   const byDay = days.map((day) => ({ day, n: signups.filter((s) => s.pathname.startsWith(`signups/${day}/`)).length }));
   const recentPaths = signups.filter((s) => s.pathname.startsWith(`signups/${days[0]}/`) || s.pathname.startsWith(`signups/${days[1]}/`));
   const recent = (await Promise.all(recentPaths.map((s) => readJson<AccountRec>(s.pathname)))).filter(Boolean) as AccountRec[];
-  const week = signups.filter((s) => days.slice(0, 7).some((d) => s.pathname.startsWith(`signups/${d}/`)));
-  const weekRecs = (await Promise.all(week.map((s) => readJson<AccountRec>(s.pathname)))).filter(Boolean) as AccountRec[];
+  const recent14 = signups.filter((s) => days.some((d) => s.pathname.startsWith(`signups/${d}/`)));
+  const records14 = (await Promise.all(recent14.map((s) => readJson<AccountRec>(s.pathname)))).filter(Boolean) as AccountRec[];
+  const weekRecs = records14.filter((r) => days.slice(0, 7).includes(dayKey(new Date(r.createdAt))));
+  const pilotSignups14 = Object.fromEntries(PILOTS.map(p => [p, 0])) as Record<Pilot, number>;
+  for (const r of records14) if (isPilot(r.pilot)) pilotSignups14[r.pilot]++;
+  const pilot14 = await pilotCounts(days).catch(() => null);
   const sources7: Record<string, number> = {};
   for (const r of weekRecs) sources7[r.src ?? 'direct'] = (sources7[r.src ?? 'direct'] ?? 0) + 1;
   recent.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -108,7 +123,7 @@ export async function stats(): Promise<Stats> {
   for (const s of subRecs) if (s && s.status !== 'none') subCount[`${s.plan}/${s.status}`] = (subCount[`${s.plan}/${s.status}`] ?? 0) + 1;
   const gifts: Stats['gifts'] = {};
   for (const [code, p] of Object.entries(PROMOS)) gifts[code] = { used: (await readJson<{ n: number }>(`promos/${code}.json`))?.n ?? 0, max: p.max };
-  return { sources7, refToday, ref7, today, accounts: accounts.length + extra, profiles: profiles.length, byDay, recent, activeToday, subs: subCount, gifts };
+  return { sources7, pilot14, pilotSignups14, refToday, ref7, today, accounts: accounts.length + extra, profiles: profiles.length, byDay, recent, activeToday, subs: subCount, gifts };
 }
 
 export const adminEmails = () => (process.env.FATECAL_ADMINS ?? '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);

@@ -19,6 +19,7 @@ const DirectionMap = dynamic(() => import('./DirectionMap'), { ssr: false });
 import { isNativeApp, isIosApp, phoneCalendarAllowed, phoneCalendarEvents, notificationsAllowed, setReminders, hashId, nativeSpeechReady, startNativeSpeech, stopNativeSpeech, photosOk, type Reminder } from '@/lib/native';
 import { LIMITS, PRICES, TRIAL_DAYS, money, priceTable, fmtMoney, type Cur, type Interval, type Limits, type Plan } from '@/lib/plans';
 import { trackMeta, trackMetaOnce, markRegistrationPending, consumeRegistrationPending } from '@/lib/meta';
+import { enterPilot, takeRegistrationPilot, type Pilot } from '@/lib/growthPilot';
 
 // ---------------- billing ----------------
 interface BillInfo { plan: Plan; limits: Limits; billing: boolean; premiumOpen: boolean; status?: string; interval?: Interval; periodEnd?: string; trialEnd?: string; cancelAtPeriodEnd?: boolean; trialAvailable?: boolean; hasCustomer?: boolean; askedToday?: number; grantUntil?: string; currency?: Cur }
@@ -112,6 +113,7 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
   const [mailUsage, setMailUsage] = useState<{ used: number; limit: number } | null>(null);
   const [authed, setAuthed] = useState<'checking' | 'out' | 'in'>('checking');
   const synced = useRef(false);
+  const registrationPilot = useRef<Pilot | null>(null);
 
   useEffect(() => {
     const picked = load<Lang | null>(K.langPick, null);
@@ -128,6 +130,8 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
     setMailAddr(load<string | null>(K.mailAddr, null));
     const qs = new URLSearchParams(location.search);
     const code = qs.get('code'), ref = qs.get('r');
+    const pilot = qs.get('fc_pilot');
+    if (pilot) enterPilot(pilot);
     // first-touch source: utm_source, else a Facebook/Instagram click id, else the referring site
     try {
       if (!localStorage.getItem(SRC_KEY)) {
@@ -140,7 +144,7 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
       if (code) localStorage.setItem(PROMO_KEY, code.trim().toUpperCase().slice(0, 40));
       if (ref) localStorage.setItem(REF_KEY, ref.trim().toUpperCase().slice(0, 12));
     } catch { /* private mode */ }
-    if (code || ref || qs.get('utm_source') || qs.get('fbclid')) history.replaceState(null, '', location.pathname);
+    if (code || ref || qs.get('utm_source') || qs.get('fbclid') || pilot) history.replaceState(null, '', location.pathname + location.hash);
     setReady(true);
   }, []);
   useEffect(() => { if (ready) save(K.events, manual); }, [manual, ready]);
@@ -170,7 +174,8 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
     if (!ready || authed !== 'in') return;
     loadBill();
     const src = (() => { try { return localStorage.getItem(SRC_KEY); } catch { return null; } })();
-    if (src) fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src }) }).catch(() => {});
+    const pilot = registrationPilot.current;
+    if (src || pilot) fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, pilot }) }).catch(() => {});
     const ref = (() => { try { return localStorage.getItem(REF_KEY); } catch { return null; } })();
     if (ref) fetch('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: ref }) })
       .catch(() => {}).finally(() => { try { localStorage.removeItem(REF_KEY); } catch { /* ignore */ } });
@@ -225,7 +230,11 @@ export default function App({ initialLang = "en", pathLang }: { initialLang?: La
       save(K.owner, me);
       const d = j.data;
       // Meta ads: a just-completed sign-in whose account has no saved profile yet is a new registration.
-      if (consumeRegistrationPending() && !d?.profile) trackMetaOnce(`fatecal.metaReg:${me}`, 'CompleteRegistration');
+      if (consumeRegistrationPending()) {
+        const pilot = takeRegistrationPilot();
+        if (!d?.profile) registrationPilot.current = pilot;
+        if (!d?.profile) trackMetaOnce(`fatecal.metaReg:${me}`, 'CompleteRegistration');
+      }
       if (d?.profile) {
         setProfile(d.profile); save(K.profile, d.profile);
         if (Array.isArray(d.events)) setManual(d.events);
@@ -515,6 +524,8 @@ function Landing({ lang, setLang, providers, onDone }: { lang: Lang; setLang: (l
   const [moved, setMoved] = useState(false);
   const [why, setWhy] = useState(false);
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // The auth-loading screen temporarily removes #peek; restore the intended anchor on mount.
+  useEffect(() => { if (location.hash === '#peek') { const id = requestAnimationFrame(() => document.getElementById('peek')?.scrollIntoView({ block: 'start' })); return () => cancelAnimationFrame(id); } }, []);
   return (
     <div className="shell onboard">
       <header className="top">
